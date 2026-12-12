@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#10151b">
+  <title>ApolloClock</title>
+  <link rel="stylesheet" href="/app.css?v=3">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <div>
+        <p class="eyebrow">APOLLO CLOCK</p>
+        <h1>Uhrsteuerung</h1>
+      </div>
+      <span id="connectionBadge" class="badge">Verbinde …</span>
+    </header>
+
+    <section class="clock-card" aria-label="Aktuelle Uhrzeit">
+      <div id="clockTime" class="clock-time">--:--:--</div>
+      <div id="clockDate" class="clock-date">---- -- --</div>
+      <div id="deviceInfo" class="device-info">Gerätestatus wird geladen</div>
+    </section>
+
+    <section class="panel">
+      <div class="section-heading">
+        <div>
+          <p class="eyebrow">KONFIGURATION</p>
+          <h2>Uhr und Netzwerk</h2>
+        </div>
+      </div>
+      <form id="settingsForm">
+        <div class="grid two">
+          <label>
+            Zeitzone
+            <select id="timezone" name="timezone">
+              <option value="Europe/Berlin">Europa/Berlin</option>
+              <option value="Europe/London">Europa/London</option>
+              <option value="America/New_York">New York</option>
+              <option value="America/Los_Angeles">Los Angeles</option>
+              <option value="Asia/Tokyo">Tokio</option>
+              <option value="UTC">UTC</option>
+            </select>
+          </label>
+          <label>
+            NTP-Server
+            <input id="ntpServer" name="ntpServer" type="text"
+                   maxlength="128" required placeholder="pool.ntp.org">
+          </label>
+        </div>
+
+        <div class="brightness-control">
+          <label for="brightnessPercent">
+            Anzeige-Helligkeit
+            <span class="range-value"><output id="brightnessValue">100</output> %</span>
+          </label>
+          <input id="brightnessPercent" name="brightnessPercent" type="range"
+                 min="0" max="100" step="1" value="100">
+          <div class="range-limits"><span>Dunkel</span><span>Hell</span></div>
+          <p class="hint">Wirkt sofort und wird beim Loslassen automatisch gespeichert.</p>
+        </div>
+
+        <div class="section-heading alarm-heading">
+          <div>
+            <p class="eyebrow">WECKER</p>
+            <h2>Weckzeit einstellen</h2>
+          </div>
+          <label class="switch-label" for="alarmEnabled">
+            <span>Aktiv</span>
+            <input id="alarmEnabled" name="alarmEnabled" type="checkbox">
+          </label>
+        </div>
+
+        <div class="grid two">
+          <label>
+            Wiederholung
+            <select id="alarmMode" name="alarmMode">
+              <option value="once">Einmalig</option>
+              <option value="weekdays">Wochentage auswählen</option>
+              <option value="daily">Täglich</option>
+            </select>
+          </label>
+          <label>
+            Uhrzeit
+            <input id="alarmTime" name="alarmTime" type="time" required>
+          </label>
+        </div>
+
+        <label id="alarmDateField" class="conditional">
+          Datum
+          <input id="alarmDate" name="alarmDate" type="date">
+        </label>
+
+        <fieldset id="weekdaysField" class="conditional">
+          <legend>Wochentage</legend>
+          <div class="weekday-list">
+            <label><input type="checkbox" name="weekday" value="1"> Mo</label>
+            <label><input type="checkbox" name="weekday" value="2"> Di</label>
+            <label><input type="checkbox" name="weekday" value="3"> Mi</label>
+            <label><input type="checkbox" name="weekday" value="4"> Do</label>
+            <label><input type="checkbox" name="weekday" value="5"> Fr</label>
+            <label><input type="checkbox" name="weekday" value="6"> Sa</label>
+            <label><input type="checkbox" name="weekday" value="0"> So</label>
+          </div>
+        </fieldset>
+
+        <label>
+          Weckdauer
+          <select id="alarmDurationSeconds" name="alarmDurationSeconds">
+            <option value="10">10 Sekunden</option>
+            <option value="30">30 Sekunden</option>
+            <option value="60">1 Minute</option>
+            <option value="120">2 Minuten</option>
+            <option value="300">5 Minuten</option>
+            <option value="600">10 Minuten</option>
+            <option value="900">15 Minuten</option>
+          </select>
+        </label>
+
+        <div class="form-actions">
+          <button class="button primary" type="submit">Einstellungen speichern</button>
+          <button id="silenceButton" class="button danger" type="button" hidden>
+            Wecker stummschalten
+          </button>
+        </div>
+        <p id="message" class="message" role="status" aria-live="polite"></p>
+      </form>
+    </section>
+    <footer>Die Uhrzeit wird automatisch alle fünf Sekunden aktualisiert.</footer>
+  </main>
+  <script src="/app.js?v=3" defer></script>
+</body>
+</html>
