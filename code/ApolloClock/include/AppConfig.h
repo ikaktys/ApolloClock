@@ -18,6 +18,7 @@ struct AppConfig {
   uint8_t weekdaysMask;
   uint32_t alarmDurationSeconds;
   uint8_t brightnessPercent;
+  uint16_t fadeDurationMs;
 };
 
 AppConfig defaultConfig();

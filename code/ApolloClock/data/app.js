@@ -6,10 +6,18 @@ const weekdaysField = document.querySelector("#weekdaysField");
 const silenceButton = document.querySelector("#silenceButton");
 const brightnessSlider = document.querySelector("#brightnessPercent");
 const brightnessValue = document.querySelector("#brightnessValue");
+const fadeDurationSlider = document.querySelector("#fadeDurationMs");
+const fadeDurationValue = document.querySelector("#fadeDurationValue");
 let formLoaded = false;
 let formDirty = false;
 let brightnessTimer;
 let brightnessQueue = Promise.resolve();
+let fadeTimer;
+let fadeQueue = Promise.resolve();
+
+function formatFadeDuration(durationMs) {
+  return (durationMs / 1000).toFixed(2).replace(/\.?0+$/, "").replace(".", ",");
+}
 
 function showMessage(text, kind = "") {
   message.textContent = text;
@@ -33,6 +41,8 @@ function setForm(settings) {
     String(settings.alarmDurationSeconds);
   brightnessSlider.value = String(settings.brightnessPercent);
   brightnessValue.value = settings.brightnessPercent;
+  fadeDurationSlider.value = String(settings.fadeDurationMs);
+  fadeDurationValue.value = formatFadeDuration(settings.fadeDurationMs);
 
   document.querySelectorAll('input[name="weekday"]').forEach((input) => {
     input.checked = (settings.weekdaysMask & (1 << Number(input.value))) !== 0;
@@ -59,6 +69,32 @@ function queueBrightnessUpdate(value, persist) {
     showMessage(error.message, "error");
   });
   return brightnessQueue;
+}
+
+function queueFadeUpdate(durationMs, persist) {
+  fadeQueue = fadeQueue.catch(() => {}).then(async () => {
+    const response = await fetch("/api/fade", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fadeDurationMs: Number(durationMs),
+        persist
+      })
+    });
+    const result = await response.json();
+    if (!response.ok) {
+      throw new Error(result.error || "Fade-Einstellung konnte nicht übernommen werden.");
+    }
+    if (persist) {
+      showMessage(Number(durationMs) === 0
+        ? "Ziffern-Fade ausgeschaltet und gespeichert."
+        : `Fade-Dauer auf ${formatFadeDuration(Number(durationMs))} s je Phase gesetzt und gespeichert.`,
+      "success");
+    }
+  }).catch((error) => {
+    showMessage(error.message, "error");
+  });
+  return fadeQueue;
 }
 
 async function refreshStatus() {
@@ -123,7 +159,8 @@ form.addEventListener("submit", async (event) => {
     alarmDurationSeconds: Number(
       document.querySelector("#alarmDurationSeconds").value
     ),
-    brightnessPercent: Number(brightnessSlider.value)
+    brightnessPercent: Number(brightnessSlider.value),
+    fadeDurationMs: Number(fadeDurationSlider.value)
   };
 
   try {
@@ -161,6 +198,18 @@ brightnessSlider.addEventListener("input", () => {
 brightnessSlider.addEventListener("change", () => {
   window.clearTimeout(brightnessTimer);
   queueBrightnessUpdate(brightnessSlider.value, true);
+});
+fadeDurationSlider.addEventListener("input", () => {
+  fadeDurationValue.value = formatFadeDuration(Number(fadeDurationSlider.value));
+  window.clearTimeout(fadeTimer);
+  const durationMs = fadeDurationSlider.value;
+  fadeTimer = window.setTimeout(() => {
+    queueFadeUpdate(durationMs, false);
+  }, 80);
+});
+fadeDurationSlider.addEventListener("change", () => {
+  window.clearTimeout(fadeTimer);
+  queueFadeUpdate(fadeDurationSlider.value, true);
 });
 
 silenceButton.addEventListener("click", async () => {

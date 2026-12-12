@@ -64,6 +64,7 @@ AppConfig defaultConfig() {
   config.weekdaysMask = 0x7F;
   config.alarmDurationSeconds = 60;
   config.brightnessPercent = 100;
+  config.fadeDurationMs = 200;
   return config;
 }
 
@@ -147,6 +148,10 @@ bool validateConfig(const AppConfig &config, String &error) {
     error = "Helligkeit muss zwischen 0 und 100 Prozent liegen.";
     return false;
   }
+  if (config.fadeDurationMs > 400) {
+    error = "Fade-Dauer muss zwischen 0 und 400 Millisekunden liegen.";
+    return false;
+  }
   return true;
 }
 
@@ -198,6 +203,23 @@ bool loadConfig(AppConfig &config, String &error) {
   if (document["brightnessPercent"].is<uint8_t>()) {
     config.brightnessPercent = document["brightnessPercent"].as<uint8_t>();
   }
+  if (!document["fadeDurationMs"].isNull() &&
+      !document["fadeDurationMs"].is<uint16_t>()) {
+    error = "Konfigurationsdatei enthält eine ungültige Fade-Dauer.";
+    return false;
+  }
+  if (document["fadeDurationMs"].is<uint16_t>()) {
+    config.fadeDurationMs = document["fadeDurationMs"].as<uint16_t>();
+  }
+  if (!document["fadeEnabled"].isNull() &&
+      !document["fadeEnabled"].is<bool>()) {
+    error = "Konfigurationsdatei enthält einen ungültigen alten Fade-Schalter.";
+    return false;
+  }
+  if (document["fadeEnabled"].is<bool>() &&
+      !document["fadeEnabled"].as<bool>()) {
+    config.fadeDurationMs = 0;
+  }
   if (!parseAlarmMode(document["alarmMode"].as<String>(), config.alarmMode)) {
     error = "Konfigurationsdatei enthält einen unbekannten Weckermodus.";
     return false;
@@ -226,6 +248,7 @@ bool saveConfig(const AppConfig &config, String &error) {
   document["weekdaysMask"] = config.weekdaysMask;
   document["alarmDurationSeconds"] = config.alarmDurationSeconds;
   document["brightnessPercent"] = config.brightnessPercent;
+  document["fadeDurationMs"] = config.fadeDurationMs;
   const size_t written = serializeJson(document, file);
   file.flush();
   file.close();

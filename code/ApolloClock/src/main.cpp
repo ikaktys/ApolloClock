@@ -206,6 +206,7 @@ void registerWebRoutes() {
     settings["weekdaysMask"] = config.weekdaysMask;
     settings["alarmDurationSeconds"] = config.alarmDurationSeconds;
     settings["brightnessPercent"] = config.brightnessPercent;
+    settings["fadeDurationMs"] = config.fadeDurationMs;
     String body;
     serializeJson(response, body);
     server.send(200, "application/json; charset=utf-8", body);
@@ -255,6 +256,20 @@ void registerWebRoutes() {
         return;
       }
       updated.brightnessPercent = static_cast<uint8_t>(brightness);
+    }
+    if (!request["fadeDurationMs"].isNull()) {
+      if (!request["fadeDurationMs"].is<int>()) {
+        server.send(400, "application/json; charset=utf-8",
+                    "{\"error\":\"Fade-Dauer muss eine ganze Zahl zwischen 0 und 400 sein.\"}");
+        return;
+      }
+      const int durationMs = request["fadeDurationMs"].as<int>();
+      if (durationMs < 0 || durationMs > 400) {
+        server.send(400, "application/json; charset=utf-8",
+                    "{\"error\":\"Fade-Dauer muss zwischen 0 und 400 Millisekunden liegen.\"}");
+        return;
+      }
+      updated.fadeDurationMs = static_cast<uint16_t>(durationMs);
     }
     if (!parseAlarmMode(request["alarmMode"].as<String>(), updated.alarmMode)) {
       server.send(400, "application/json; charset=utf-8",
@@ -323,6 +338,7 @@ void registerWebRoutes() {
         config.ntpServer != updated.ntpServer;
     config = updated;
     display.setBrightness(config.brightnessPercent);
+    display.setFadeDuration(config.fadeDurationMs);
     applyTimeZone();
     if (timeConfigurationChanged && WiFi.status() == WL_CONNECTED) {
       startNtpSync();
@@ -371,6 +387,46 @@ void registerWebRoutes() {
     display.setBrightness(brightnessPercent);
     server.send(200, "application/json; charset=utf-8",
                 "{\"brightnessPercent\":" + String(brightnessPercent) + "}");
+  });
+
+  server.on("/api/fade", HTTP_POST, []() {
+    DynamicJsonDocument request(128);
+    const DeserializationError parseError =
+        deserializeJson(request, server.arg("plain"));
+    if (parseError || !request["fadeDurationMs"].is<int>()) {
+      server.send(400, "application/json; charset=utf-8",
+                  "{\"error\":\"Fade-Dauer fehlt oder ist ungültig.\"}");
+      return;
+    }
+
+    const int durationMs = request["fadeDurationMs"].as<int>();
+    if (durationMs < 0 || durationMs > 400) {
+      server.send(400, "application/json; charset=utf-8",
+                  "{\"error\":\"Fade-Dauer muss zwischen 0 und 400 Millisekunden liegen.\"}");
+      return;
+    }
+
+    const bool persist =
+        request["persist"].is<bool>() && request["persist"].as<bool>();
+    const uint16_t fadeDurationMs = static_cast<uint16_t>(durationMs);
+    if (persist) {
+      AppConfig updated = config;
+      updated.fadeDurationMs = fadeDurationMs;
+      String saveError;
+      if (!saveConfig(updated, saveError)) {
+        DynamicJsonDocument response(256);
+        response["error"] = saveError;
+        String body;
+        serializeJson(response, body);
+        server.send(500, "application/json; charset=utf-8", body);
+        return;
+      }
+      config = updated;
+    }
+
+    display.setFadeDuration(fadeDurationMs);
+    server.send(200, "application/json; charset=utf-8",
+                "{\"fadeDurationMs\":" + String(fadeDurationMs) + "}");
   });
 
   server.on("/api/silence", HTTP_POST, []() {
@@ -697,6 +753,7 @@ void setup() {
     loadSettings();
   }
   display.setBrightness(config.brightnessPercent);
+  display.setFadeDuration(config.fadeDurationMs);
   applyTimeZone();
 
   if (rtcAvailable) {

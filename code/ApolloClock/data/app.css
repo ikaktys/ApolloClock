@@ -46,6 +46,10 @@ h2 { margin-bottom: 0; font-size: 1.15rem; }
 .brightness-control { margin-bottom: 24px; }
 .brightness-control > label { display: flex; align-items: center; justify-content: space-between; }
 .brightness-control input[type="range"] { min-height: 28px; padding: 0; accent-color: var(--accent); }
+.fade-control { border-top: 1px solid var(--border); margin: 20px 0 28px; padding-top: 18px; }
+.fade-control > label { display: flex; align-items: center; justify-content: space-between; margin-top: 16px; }
+.fade-control input[type="range"] { min-height: 28px; padding: 0; accent-color: var(--accent); }
+.fade-control input[type="range"]:disabled { opacity: .45; }
 .range-value { color: var(--text); font-variant-numeric: tabular-nums; }
 .range-limits { display: flex; justify-content: space-between; color: var(--muted); font-size: .75rem; }
 .hint { margin: 8px 0 0; color: var(--muted); font-size: .78rem; }

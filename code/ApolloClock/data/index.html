@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#10151b">
   <title>ApolloClock</title>
-  <link rel="stylesheet" href="/app.css?v=3">
+  <link rel="stylesheet" href="/app.css?v=5">
 </head>
 <body>
   <main class="shell">
@@ -59,6 +59,17 @@
                  min="0" max="100" step="1" value="100">
           <div class="range-limits"><span>Dunkel</span><span>Hell</span></div>
           <p class="hint">Wirkt sofort und wird beim Loslassen automatisch gespeichert.</p>
+        </div>
+
+        <div class="fade-control">
+          <label for="fadeDurationMs">
+            Ziffern-Fade-Dauer je Phase
+            <span class="range-value"><output id="fadeDurationValue">0,2</output> s</span>
+          </label>
+          <input id="fadeDurationMs" name="fadeDurationMs" type="range"
+                 min="0" max="400" step="50" value="200">
+          <div class="range-limits"><span>Aus</span><span>0,4 s</span></div>
+          <p class="hint">0 schaltet den Fade aus. Sonst gilt die Dauer jeweils fürs Abdunkeln und Aufhellen (maximal 0,8 s insgesamt).</p>
         </div>
 
         <div class="section-heading alarm-heading">
@@ -129,6 +140,6 @@
     </section>
     <footer>Die Uhrzeit wird automatisch alle fünf Sekunden aktualisiert.</footer>
   </main>
-  <script src="/app.js?v=3" defer></script>
+  <script src="/app.js?v=5" defer></script>
 </body>
 </html>
