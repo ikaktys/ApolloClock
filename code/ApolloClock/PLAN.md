@@ -58,7 +58,7 @@ Die Firmware ordnet die Ziffern innerhalb jedes Paares anhand der beobachteten L
 - Uhranzeige im 24-Stunden-Format.
 - Die beiden Trennpunkte blinken im Halbsekundentakt.
 - Die Anzeige wird beim Start zunächst deaktiviert, bis die Schieberegister definiert initialisiert sind.
-- Die Helligkeit aller Stellen wird gemeinsam durch 100-Hz-Pulsung der Segmentdaten in der TPIC6B595-Kette geregelt; G/Output-Enable bleibt aktiviert. Der Web-Schieberegler wirkt sofort; beim Loslassen wird der Wert automatisch gespeichert.
+- Die Helligkeit aller Stellen wird gemeinsam per PWM am G/Output-Enable-Pin D6 geregelt. G ist aktiv-low; der Web-Schieberegler wirkt sofort und speichert den Wert beim Loslassen automatisch.
 
 ### WLAN und NTP
 

@@ -35,7 +35,7 @@ Die Einstellungen werden in `/config.json` im LittleFS gespeichert. Voreingestel
 
 - Uhrzeit und Status werden alle fünf Sekunden aktualisiert.
 - Zeitzonen: Berlin, London, New York, Los Angeles, Tokio und UTC.
-- Die Helligkeit aller sechs Stellen ist gemeinsam über den Web-Schieberegler einstellbar. Sie wirkt beim Ziehen sofort und wird beim Loslassen automatisch gespeichert. Die Firmware pulst die Segmentdaten mit 100 Hz über die Schieberegister; G/Output-Enable bleibt aktiviert.
+- Die Helligkeit aller sechs Stellen wird gemeinsam über den Web-Schieberegler per PWM am G/Output-Enable-Pin D6 eingestellt. Sie wirkt beim Ziehen sofort und wird beim Loslassen automatisch gespeichert. G ist aktiv-low; 0 % deaktiviert die Ausgänge vollständig.
 - Ziffern-Fade: Bei einer geänderten Ziffer wird der bisherige Wert abgedunkelt und anschließend der neue Wert aufgehellt. Die Dauer ist von 0 bis 0,4 Sekunden je Phase einstellbar (maximal 0,8 Sekunden insgesamt); 0 schaltet den Fade aus. Die Einstellung wirkt sofort und wird beim Loslassen automatisch gespeichert. Die Trennpunkte blinken unabhängig davon weiter.
 - NTP-Server und ein Wecker lassen sich konfigurieren.
 - Der Wecker unterstützt einmalige Termine, tägliche Wiederholung oder ausgewählte Wochentage. Er klingelt in Intervallen, endet nach der eingestellten Dauer und kann über die Weboberfläche stummgeschaltet werden.

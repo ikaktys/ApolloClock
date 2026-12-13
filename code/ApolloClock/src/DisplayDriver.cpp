@@ -6,7 +6,9 @@ constexpr uint8_t kOutputEnablePin = D6;
 constexpr uint8_t kLatchPin = D8;
 constexpr uint8_t kClockPin = D5;
 constexpr uint8_t kDataPin = D7;
-constexpr uint32_t kBrightnessPeriodUs = 10000;
+constexpr uint16_t kPwmRange = 1023;
+constexpr uint16_t kPwmFrequencyHz = 1000;
+constexpr uint32_t kFadePulsePeriodUs = 10000;
 constexpr uint8_t kSeparatorDotMask = 0x80;
 
 constexpr uint8_t kDigitSegments[] = {
@@ -27,6 +29,9 @@ constexpr uint8_t kDigitSegments[] = {
 void DisplayDriver::begin() {
   digitalWrite(kOutputEnablePin, HIGH);
   pinMode(kOutputEnablePin, OUTPUT);
+  analogWriteRange(kPwmRange);
+  analogWriteFreq(kPwmFrequencyHz);
+  analogWrite(kOutputEnablePin, kPwmRange);
   digitalWrite(kLatchPin, LOW);
   pinMode(kLatchPin, OUTPUT);
   digitalWrite(kClockPin, LOW);
@@ -38,12 +43,15 @@ void DisplayDriver::begin() {
   writeRegisters(blank);
   memcpy(lastOutputRegisters_, blank, sizeof(lastOutputRegisters_));
   lastOutputAvailable_ = true;
-  digitalWrite(kOutputEnablePin, LOW);
   initialized_ = true;
+  setBrightness(brightnessPercent_);
 }
 
 void DisplayDriver::setBrightness(uint8_t percent) {
   brightnessPercent_ = min(percent, static_cast<uint8_t>(100));
+  const uint16_t enabledDuty = static_cast<uint16_t>(
+      (static_cast<uint32_t>(brightnessPercent_) * kPwmRange) / 100U);
+  analogWrite(kOutputEnablePin, kPwmRange - enabledDuty);
   updateOutput();
 }
 
@@ -99,9 +107,7 @@ void DisplayDriver::updateOutput() {
   }
 
   const uint32_t nowUs = micros();
-  const uint32_t phaseUs = nowUs % kBrightnessPeriodUs;
-  const uint32_t steadyOnTimeUs =
-      (kBrightnessPeriodUs * brightnessPercent_) / 100U;
+  const uint32_t phaseUs = nowUs % kFadePulsePeriodUs;
 
   bool fadingIn = false;
   uint8_t fadeLevel = 100;
@@ -123,8 +129,7 @@ void DisplayDriver::updateOutput() {
   }
 
   const uint32_t fadingOnTimeUs =
-      (steadyOnTimeUs * fadeLevel) / 100U;
-  const bool steadyLit = phaseUs < steadyOnTimeUs;
+      (kFadePulsePeriodUs * fadeLevel) / 100U;
   const bool fadingLit = phaseUs < fadingOnTimeUs;
   uint8_t outputRegisters[6] = {};
 
@@ -136,12 +141,12 @@ void DisplayDriver::updateOutput() {
         outputRegisters[i] =
             fadingIn ? desiredRegisters_[i] : fadeFromRegisters_[i];
       }
-    } else if (steadyLit) {
+    } else {
       outputRegisters[i] = desiredRegisters_[i];
     }
   }
 
-  if (dotsOn_ && steadyLit) {
+  if (dotsOn_) {
     outputRegisters[1] |= kSeparatorDotMask;
     outputRegisters[3] |= kSeparatorDotMask;
   }
